@@ -6,6 +6,16 @@ opening hours and bookings, administrators moderate pitches and users.
 The central guarantee: **two active bookings of one pitch never overlap, even under concurrent requests.**
 It is enforced by PostgreSQL, not by application code.
 
+## Live demo
+
+- Website: https://pitch-booking-kg.vercel.app
+- Swagger UI: https://pitch-booking-7x7f.onrender.com/swagger-ui/index.html
+
+The demo runs on free hosting, so the first request after a period of inactivity can take up to 4 minutes.
+It runs without RabbitMQ, Redis and the notification service: bookings work, but notifications are not delivered.
+The [quick start](#quick-start) launches the complete system. The website is a separate project that uses this API;
+its source is not part of this repository. All pitches in the demo are fictional.
+
 ## Features
 
 - Pitch catalogue with filters, sorting and pagination; free slots per day
