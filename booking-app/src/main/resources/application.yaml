@@ -1,0 +1,80 @@
+spring:
+  application:
+    name: pitch-booking
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pitch_booking}
+    username: ${DB_USER:pitch_booking}
+    password: ${DB_PASSWORD}
+  # Publishing may wait for a slow broker and must not delay the expiration of bookings
+  task:
+    scheduling:
+      pool:
+        size: 3
+  cache:
+    type: ${CACHE_TYPE:redis}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      # A slow cache is worse than no cache
+      connect-timeout: 200ms
+      timeout: 200ms
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:pitch_booking}
+    password: ${RABBITMQ_PASSWORD}
+    connection-timeout: 2s
+    # Confirms and returns tell the outbox publisher whether a message has reached a queue
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      # hibernate.jdbc.time_zone would also shift LocalTime columns such as opening hours
+      # Lazy associations of a page are loaded with one IN query instead of one query per row.
+      # A join fetch is not an option for collections because it breaks LIMIT-based pagination.
+      hibernate.default_batch_fetch_size: 50
+      hibernate.type.java_time_use_direct_jdbc: true
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  default-flat-param-object: true
+
+management:
+  # The application works without the cache and keeps events in the outbox while the broker is away
+  health:
+    redis:
+      enabled: false
+    rabbit:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  cache:
+    pitch-search-ttl: 60s
+  security:
+    jwt-secret: ${JWT_SECRET}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    refresh-token-cleanup-cron: "0 0 3 * * *"
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  outbox:
+    publish-interval: 1s
+    cleanup-cron: "0 30 3 * * *"
+  booking:
+    expiration-interval: 30s

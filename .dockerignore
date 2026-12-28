@@ -1,0 +1,8 @@
+**
+!.mvn
+!mvnw
+!pom.xml
+!booking-app/pom.xml
+!booking-app/src/main
+!notification-service/pom.xml
+!notification-service/src/main

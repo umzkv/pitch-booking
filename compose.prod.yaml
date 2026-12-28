@@ -1,0 +1,37 @@
+# docker compose -f compose.yaml -f compose.prod.yaml up --build -d
+# Only nginx is reachable from outside.
+services:
+  postgres:
+    ports: !reset []
+    restart: unless-stopped
+
+  redis:
+    ports: !reset []
+    restart: unless-stopped
+
+  rabbitmq:
+    ports: !reset []
+    restart: unless-stopped
+
+  notification-service:
+    restart: unless-stopped
+
+  booking-app:
+    ports: !reset []
+    restart: unless-stopped
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: native
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+
+  nginx:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./deploy/nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      booking-app:
+        condition: service_healthy
