@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: notification-service
+  datasource:
+    # Own schema: the service never reads tables of the booking application
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pitch_booking}?currentSchema=notifications
+    username: ${DB_USER:pitch_booking}
+    password: ${DB_PASSWORD}
+  flyway:
+    default-schema: notifications
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:pitch_booking}
+    password: ${RABBITMQ_PASSWORD}
+    listener:
+      simple:
+        # Attempts after 1, 4, 16 and 60 seconds, then the message goes to the dead-letter queue
+        retry:
+          enabled: true
+          max-retries: 4
+          initial-interval: 1s
+          multiplier: 4
+          max-interval: 60s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+app:
+  telegram:
+    base-url: https://api.telegram.org
+    # Without a token messages are only written to the log
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
