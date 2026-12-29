@@ -22,7 +22,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * The cache advice wraps the transactional one. A hit therefore takes no database connection,
- * and eviction happens after the commit, when a parallel search can no longer cache the old data.
+ * and eviction happens after the commit. A search that read the old data before the commit may still
+ * cache it after the eviction; the time to live limits how long such a page is served.
  */
 @Configuration
 @EnableCaching(order = Ordered.HIGHEST_PRECEDENCE)

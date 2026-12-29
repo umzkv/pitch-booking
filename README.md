@@ -265,7 +265,8 @@ GitHub Actions runs `./mvnw verify` and builds both images for every pull reques
 - A user enters a Telegram chat id manually, and its ownership is not verified.
 - Delivery to the real Telegram API has not been tested; automated tests use a local HTTP stub.
 - A crash between sending a Telegram message and committing can produce a duplicate message.
-- If Redis is unavailable during a pitch change, a cached page may stay outdated for up to 60 seconds.
+- A cached search page may stay outdated for up to 60 seconds if Redis is unavailable during a pitch change or if
+  a search runs at the same moment as the change. Booking prices are always read from PostgreSQL.
 - Search does not filter by free time; availability is requested per pitch.
 - Pitches cannot be deleted, and rejecting a pitch does not cancel its existing bookings.
 - The number of pending bookings per player is not limited.
